@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+    {% load static %}
+    <title>Food Ordering - My Shop</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="nav-container">
+                <h1 class="logo">FoodieHub</h1>
+                <ul class="nav-links">
+                    <li><a href="{% url 'product_list' %}">Home</a></li>
+                    {% if user.is_authenticated %}
+                        <li><a href="{% url 'cart' %}">Cart</a></li>
+                        <li><a href="{% url 'logout' %}">Logout</a></li>
+                        <li>Welcome, {{ user.username }}</li>
+                    {% else %}
+                        <li><a href="{% url 'login' %}">Login</a></li>
+                        <li><a href="{% url 'register' %}">Register</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer>
+        <p>&copy; 2024 FoodieHub. All rights reserved.</p>
+    </footer>
+</body>
+</html>

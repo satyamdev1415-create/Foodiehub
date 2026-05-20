@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container">
+    <h2>All Products</h2>
+    
+    {% if user.is_staff %}
+        <a href="{% url 'product_create' %}" class="btn btn-primary">Create New Product</a>
+    {% endif %}
+    
+    <div class="search-bar">
+        <form method="GET" action="{% url 'product_list' %}">
+            <input type="text" name="search" placeholder="Search products..." value="{{ request.GET.search }}">
+            <button type="submit">Search</button>
+        </form>
+    </div>
+
+    <div class="product-table">
+        <table>
+            <thead>
+                <tr>
+                    <th>Photo</th>
+                    <th>Name</th>
+                    <th>Price</th>
+                    <th>Quantity (kg/ml/l)</th>
+                    <th>Description</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for product in products %}
+                <tr>
+                    <td>
+                        {% if product.images.first %}
+                            <img src="{{ product.images.first.product_image.url }}" alt="{{ product.product_name }}" style="height:60px; width:auto; object-fit:cover;" />
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+                    <td>{{ product.product_name }}</td>
+                    <td>₹{{ product.product_price }}</td>
+                    <td>
+                        {% if product.meta_info %}
+                            {% if product.meta_info.product_quantity and product.meta_info.product_measuring %}
+                                {{ product.meta_info.product_quantity }} {{ product.meta_info.product_measuring }}
+                            {% elif product.meta_info.product_quantity %}
+                                {{ product.meta_info.product_quantity }}
+                            {% else %}
+                                {{ product.quantity|default:'-' }}
+                            {% endif %}
+                        {% else %}
+                            {{ product.quantity|default:'-' }}
+                        {% endif %}
+                    </td>
+                    <td>{{ product.product_description|truncatechars:80 }}</td>
+                    <td>
+                        <a href="{% url 'product_detail' product.product_slug %}">View</a>
+                        {% if user.is_authenticated %}
+                            | <a href="{% url 'add_to_cart' product.uid %}">Add to Cart</a>
+                        {% endif %}
+                        {% if user.is_staff %}
+                            | <a href="{% url 'product_update' product.uid %}">Edit</a>
+                            | <a href="{% url 'product_delete' product.uid %}">Delete</a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

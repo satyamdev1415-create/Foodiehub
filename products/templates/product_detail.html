@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container">
+    <div class="product-detail">
+        <div class="product-images">
+            {% for image in product.images.all %}
+                <img src="{{ image.product_image.url }}" alt="{{ product.product_name }}" class="product-image-large">
+            {% empty %}
+                <div class="no-image-large">No Image Available</div>
+            {% endfor %}
+        </div>
+        
+        <div class="product-info-detail">
+            <h2>{{ product.product_name }}</h2>
+            <p class="description">{{ product.product_description }}</p>
+            <p class="price">₹{{ product.product_price }}</p>
+            
+            {% if product.meta_info %}
+            <div class="meta-info">
+                <h3>Product Details</h3>
+                <p><strong>Measure:</strong> {{ product.meta_info.product_measuring|default:"N/A" }}</p>
+                <p><strong>Quantity:</strong> {{ product.meta_info.product_quantity|default:"N/A" }}</p>
+                {% if product.meta_info.is_restrict %}
+                    <p><strong>Max Quantity:</strong> {{ product.meta_info.restrict_quantity }}</p>
+                {% endif %}
+            </div>
+            {% endif %}
+            
+            {% if user.is_authenticated %}
+                <a href="{% url 'add_to_cart' product.uid %}" class="btn btn-primary">Add to Cart</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
